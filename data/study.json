@@ -1,0 +1,593 @@
+{
+  "topics": [
+    {
+      "id": "word-order",
+      "title": "Verb position",
+      "tagline": "The verb has a reserved seat.",
+      "rule": "In a statement, the conjugated verb is the second chunk, even when the sentence starts with a time phrase. In a weil clause it goes to the end.",
+      "example": "Morgen lerne ich Deutsch. Ich lerne, weil ich morgen eine Prüfung habe."
+    },
+    {
+      "id": "cases",
+      "title": "Cases",
+      "tagline": "der, den, dem. pick a struggle.",
+      "rule": "The subject is nominative. A direct object is often accusative; mit always takes dative. With two-way prepositions, location uses dative and a destination uses accusative. Movement alone does not decide the case.",
+      "example": "Ich sehe den Hund. Ich fahre mit dem Bus. Ich laufe im Park."
+    },
+    {
+      "id": "past",
+      "title": "Past tense",
+      "tagline": "Tell them what actually happened.",
+      "rule": "For conversational past events, use haben or sein plus a past participle at the end. Gehen and bleiben take sein in these examples.",
+      "example": "Ich habe gelernt. Ich bin nach Hause gegangen."
+    },
+    {
+      "id": "modals",
+      "title": "Modal verbs",
+      "tagline": "One verb works. One waits.",
+      "rule": "Conjugate können, müssen, wollen or möchten. The second verb stays in the infinitive at the end.",
+      "example": "Ich muss heute lernen. Wir können morgen spielen."
+    },
+    {
+      "id": "negation",
+      "title": "nicht / kein",
+      "tagline": "Say no. Grammatically.",
+      "rule": "Kein replaces ein, or negates a noun with no article. Nicht negates verbs, adjectives or a phrase with a definite or possessive article.",
+      "example": "Ich habe keine Zeit. Das ist nicht mein Buch."
+    },
+    {
+      "id": "speaking",
+      "title": "Speaking",
+      "tagline": "Have more than one sentence ready.",
+      "rule": "Use a small reusable frame: an opinion, a reason, or a polite request. Make the details true for you.",
+      "example": "Ich finde das gut, weil es Spaß macht. Können Sie das bitte wiederholen?"
+    }
+  ],
+  "drills": [
+    {
+      "id": "word-order-1",
+      "topic": "word-order",
+      "level": "A1",
+      "prompt": "Start with tomorrow, keep the verb in its seat.",
+      "german": "Morgen ___ ich zu Hause.",
+      "options": [
+        "bleibe",
+        "bleiben",
+        "ich bleibe"
+      ],
+      "answer": "bleibe",
+      "completed": "Morgen bleibe ich zu Hause.",
+      "translation": "Tomorrow I am staying at home.",
+      "explanation": "Morgen is the first chunk; bleibe is the second. The subject ich comes after the verb."
+    },
+    {
+      "id": "word-order-2",
+      "topic": "word-order",
+      "level": "A2",
+      "prompt": "Give a reason. The verb is going somewhere.",
+      "german": "Ich lerne, weil ich morgen eine Prüfung ___.",
+      "options": [
+        "habe",
+        "haben",
+        "hat"
+      ],
+      "answer": "habe",
+      "completed": "Ich lerne, weil ich morgen eine Prüfung habe.",
+      "translation": "I am studying because I have a test tomorrow.",
+      "explanation": "Weil starts a subordinate clause. Put the conjugated verb habe at the end of that clause."
+    },
+    {
+      "id": "word-order-3",
+      "topic": "word-order",
+      "level": "A1",
+      "prompt": "Ask a yes/no question.",
+      "german": "___ du heute Zeit?",
+      "options": [
+        "Hast",
+        "Du hast",
+        "Haben"
+      ],
+      "answer": "Hast",
+      "completed": "Hast du heute Zeit?",
+      "translation": "Do you have time today?",
+      "explanation": "A yes/no question starts with the conjugated verb: Hast du ...?"
+    },
+    {
+      "id": "word-order-4",
+      "topic": "word-order",
+      "level": "A1",
+      "prompt": "One friend. One verb ending.",
+      "german": "Meine Freundin ___ gern Fußball.",
+      "options": [
+        "spielt",
+        "spiele",
+        "spielen"
+      ],
+      "answer": "spielt",
+      "completed": "Meine Freundin spielt gern Fußball.",
+      "translation": "My friend likes playing soccer.",
+      "explanation": "Meine Freundin is third-person singular, like sie. Spielen becomes spielt."
+    },
+    {
+      "id": "word-order-5",
+      "topic": "word-order",
+      "level": "A2",
+      "prompt": "The first half of this verb already showed up.",
+      "german": "Ich stehe um sieben Uhr ___.",
+      "options": [
+        "auf",
+        "aufstehen",
+        "geauf"
+      ],
+      "answer": "auf",
+      "completed": "Ich stehe um sieben Uhr auf.",
+      "translation": "I get up at seven.",
+      "explanation": "Aufstehen separates in a main clause: stehe takes the second position and auf goes at the end."
+    },
+    {
+      "id": "cases-1",
+      "topic": "cases",
+      "level": "A1",
+      "prompt": "The dog is the one being seen.",
+      "german": "Ich sehe ___ Hund.",
+      "options": [
+        "den",
+        "der",
+        "dem"
+      ],
+      "answer": "den",
+      "completed": "Ich sehe den Hund.",
+      "translation": "I see the dog.",
+      "explanation": "Hund is masculine. As the direct object of sehen, der Hund changes to den Hund in the accusative."
+    },
+    {
+      "id": "cases-2",
+      "topic": "cases",
+      "level": "A1",
+      "prompt": "Mit has already decided the case for you.",
+      "german": "Ich fahre mit ___ Bus.",
+      "options": [
+        "dem",
+        "den",
+        "der"
+      ],
+      "answer": "dem",
+      "completed": "Ich fahre mit dem Bus.",
+      "translation": "I go by bus.",
+      "explanation": "Mit always takes dative. Masculine der Bus becomes dem Bus. The movement does not make this accusative."
+    },
+    {
+      "id": "cases-3",
+      "topic": "cases",
+      "level": "A2",
+      "prompt": "The book is already on the table.",
+      "german": "Das Buch liegt auf ___ Tisch.",
+      "options": [
+        "dem",
+        "den",
+        "des"
+      ],
+      "answer": "dem",
+      "completed": "Das Buch liegt auf dem Tisch.",
+      "translation": "The book is lying on the table.",
+      "explanation": "This describes a location: where is the book? With the two-way preposition auf, that takes dative: dem Tisch."
+    },
+    {
+      "id": "cases-4",
+      "topic": "cases",
+      "level": "A2",
+      "prompt": "Now put the book onto the table.",
+      "german": "Ich lege das Buch auf ___ Tisch.",
+      "options": [
+        "den",
+        "dem",
+        "der"
+      ],
+      "answer": "den",
+      "completed": "Ich lege das Buch auf den Tisch.",
+      "translation": "I put the book onto the table.",
+      "explanation": "This describes a destination: where is the book being placed? Auf takes accusative here: den Tisch."
+    },
+    {
+      "id": "cases-5",
+      "topic": "cases",
+      "level": "A2",
+      "prompt": "Your friend needs help with German too.",
+      "german": "Ich helfe ___ Freundin.",
+      "options": [
+        "meiner",
+        "meine",
+        "meinen"
+      ],
+      "answer": "meiner",
+      "completed": "Ich helfe meiner Freundin.",
+      "translation": "I help my friend.",
+      "explanation": "Helfen takes a dative object. Feminine meine Freundin becomes meiner Freundin."
+    },
+    {
+      "id": "past-1",
+      "topic": "past",
+      "level": "A1",
+      "prompt": "Yesterday involved pizza. Choose the helper verb.",
+      "german": "Gestern ___ ich Pizza gegessen.",
+      "options": [
+        "habe",
+        "bin",
+        "hat"
+      ],
+      "answer": "habe",
+      "completed": "Gestern habe ich Pizza gegessen.",
+      "translation": "Yesterday I ate pizza.",
+      "explanation": "Essen forms the Perfekt with haben. For ich, use habe. The participle gegessen goes at the end."
+    },
+    {
+      "id": "past-2",
+      "topic": "past",
+      "level": "A1",
+      "prompt": "You went home. Which helper gets you there?",
+      "german": "Ich ___ nach Hause gegangen.",
+      "options": [
+        "bin",
+        "habe",
+        "ist"
+      ],
+      "answer": "bin",
+      "completed": "Ich bin nach Hause gegangen.",
+      "translation": "I went home.",
+      "explanation": "Gehen uses sein in the Perfekt. Ich pairs with bin; gegangen is the past participle."
+    },
+    {
+      "id": "past-3",
+      "topic": "past",
+      "level": "A1",
+      "prompt": "The movie is over. Finish the sentence.",
+      "german": "Wir haben einen Film ___.",
+      "options": [
+        "gesehen",
+        "geseht",
+        "sehen"
+      ],
+      "answer": "gesehen",
+      "completed": "Wir haben einen Film gesehen.",
+      "translation": "We watched a movie.",
+      "explanation": "The irregular participle of sehen is gesehen. Haben is conjugated; the participle stays at the end."
+    },
+    {
+      "id": "past-4",
+      "topic": "past",
+      "level": "A2",
+      "prompt": "Calling a friend: separable verb, past edition.",
+      "german": "Sie hat ihre Freundin ___.",
+      "options": [
+        "angerufen",
+        "geanrufen",
+        "anrufen"
+      ],
+      "answer": "angerufen",
+      "completed": "Sie hat ihre Freundin angerufen.",
+      "translation": "She called her friend.",
+      "explanation": "Anrufen is separable. Its participle puts ge between an and rufen: angerufen."
+    },
+    {
+      "id": "past-5",
+      "topic": "past",
+      "level": "A2",
+      "prompt": "Staying home is an exception worth remembering.",
+      "german": "Er ___ zu Hause geblieben.",
+      "options": [
+        "ist",
+        "hat",
+        "bin"
+      ],
+      "answer": "ist",
+      "completed": "Er ist zu Hause geblieben.",
+      "translation": "He stayed at home.",
+      "explanation": "Bleiben takes sein in the Perfekt even though it does not describe changing location. Er pairs with ist."
+    },
+    {
+      "id": "modals-1",
+      "topic": "modals",
+      "level": "A1",
+      "prompt": "The homework has entered the chat.",
+      "german": "Ich muss heute Deutsch ___.",
+      "options": [
+        "lernen",
+        "lerne",
+        "gelernt"
+      ],
+      "answer": "lernen",
+      "completed": "Ich muss heute Deutsch lernen.",
+      "translation": "I have to study German today.",
+      "explanation": "Muss is already conjugated. The other verb stays in the infinitive, lernen, at the end."
+    },
+    {
+      "id": "modals-2",
+      "topic": "modals",
+      "level": "A1",
+      "prompt": "Ask whether your friend can help.",
+      "german": "___ du mir helfen?",
+      "options": [
+        "Kannst",
+        "Könnt",
+        "Kann"
+      ],
+      "answer": "Kannst",
+      "completed": "Kannst du mir helfen?",
+      "translation": "Can you help me?",
+      "explanation": "Du takes kannst. In a yes/no question it comes first; helfen stays at the end."
+    },
+    {
+      "id": "modals-3",
+      "topic": "modals",
+      "level": "A1",
+      "prompt": "Make a plan for the whole group.",
+      "german": "Wir ___ morgen Fußball spielen.",
+      "options": [
+        "wollen",
+        "will",
+        "wollt"
+      ],
+      "answer": "wollen",
+      "completed": "Wir wollen morgen Fußball spielen.",
+      "translation": "We want to play soccer tomorrow.",
+      "explanation": "Wir takes wollen. The activity, spielen, stays in its infinitive form at the end."
+    },
+    {
+      "id": "modals-4",
+      "topic": "modals",
+      "level": "A2",
+      "prompt": "Which sentence keeps the modal and infinitive in place?",
+      "german": "Choose: I have to study tomorrow.",
+      "options": [
+        "Morgen muss ich lernen.",
+        "Morgen ich muss lernen.",
+        "Morgen muss lernen ich."
+      ],
+      "answer": "Morgen muss ich lernen.",
+      "completed": "Morgen muss ich lernen.",
+      "translation": "I have to study tomorrow.",
+      "explanation": "Morgen is chunk one, muss is chunk two, ich follows, and the infinitive lernen goes at the end."
+    },
+    {
+      "id": "modals-5",
+      "topic": "modals",
+      "level": "A1",
+      "prompt": "Ask for water politely.",
+      "german": "Ich ___ bitte ein Glas Wasser.",
+      "options": [
+        "möchte",
+        "möchten",
+        "möchtet"
+      ],
+      "answer": "möchte",
+      "completed": "Ich möchte bitte ein Glas Wasser.",
+      "translation": "I would like a glass of water, please.",
+      "explanation": "Ich möchte is a useful polite request. A second verb is not necessary when the requested thing is clear."
+    },
+    {
+      "id": "negation-1",
+      "topic": "negation",
+      "level": "A1",
+      "prompt": "Your schedule has a firm opinion.",
+      "german": "Ich habe ___ Zeit.",
+      "options": [
+        "keine",
+        "nicht",
+        "kein"
+      ],
+      "answer": "keine",
+      "completed": "Ich habe keine Zeit.",
+      "translation": "I do not have time.",
+      "explanation": "Zeit is a feminine noun with no article here. Negate it with keine."
+    },
+    {
+      "id": "negation-2",
+      "topic": "negation",
+      "level": "A1",
+      "prompt": "The notebook belongs to someone else.",
+      "german": "Das ist ___ mein Heft.",
+      "options": [
+        "nicht",
+        "kein",
+        "keine"
+      ],
+      "answer": "nicht",
+      "completed": "Das ist nicht mein Heft.",
+      "translation": "That is not my notebook.",
+      "explanation": "Mein is a possessive article. Keep it and put nicht before the phrase mein Heft."
+    },
+    {
+      "id": "negation-3",
+      "topic": "negation",
+      "level": "A1",
+      "prompt": "You are turning down coffee.",
+      "german": "Ich trinke ___ Kaffee.",
+      "options": [
+        "keinen",
+        "keine",
+        "kein"
+      ],
+      "answer": "keinen",
+      "completed": "Ich trinke keinen Kaffee.",
+      "translation": "I do not drink coffee.",
+      "explanation": "Kaffee is masculine and the direct object. Kein takes the masculine accusative ending: keinen."
+    },
+    {
+      "id": "negation-4",
+      "topic": "negation",
+      "level": "A1",
+      "prompt": "Describe how you feel, surprisingly.",
+      "german": "Ich bin heute ___ müde.",
+      "options": [
+        "nicht",
+        "kein",
+        "keine"
+      ],
+      "answer": "nicht",
+      "completed": "Ich bin heute nicht müde.",
+      "translation": "I am not tired today.",
+      "explanation": "Müde is an adjective. Put nicht before it; kein is for nouns."
+    },
+    {
+      "id": "negation-5",
+      "topic": "negation",
+      "level": "A1",
+      "prompt": "No assignments today. An incredible development.",
+      "german": "Wir haben ___ Hausaufgaben.",
+      "options": [
+        "keine",
+        "kein",
+        "keinen"
+      ],
+      "answer": "keine",
+      "completed": "Wir haben keine Hausaufgaben.",
+      "translation": "We have no homework.",
+      "explanation": "Hausaufgaben is plural. In the accusative plural, use keine."
+    },
+    {
+      "id": "speaking-1",
+      "topic": "speaking",
+      "level": "A1",
+      "prompt": "Ask a teacher to repeat something.",
+      "german": "Which request uses polite Sie?",
+      "options": [
+        "Können Sie das bitte wiederholen?",
+        "Kannst du das bitte wiederholen?",
+        "Du wiederholst das."
+      ],
+      "answer": "Können Sie das bitte wiederholen?",
+      "completed": "Können Sie das bitte wiederholen?",
+      "translation": "Could you repeat that, please?",
+      "explanation": "Use Können Sie ...? with a teacher you address formally. Kannst du ...? is informal."
+    },
+    {
+      "id": "speaking-2",
+      "topic": "speaking",
+      "level": "A2",
+      "prompt": "Your opinion needs a reason.",
+      "german": "Ich finde Deutsch interessant, ___ ich gern Sprachen lerne.",
+      "options": [
+        "weil",
+        "aber",
+        "oder"
+      ],
+      "answer": "weil",
+      "completed": "Ich finde Deutsch interessant, weil ich gern Sprachen lerne.",
+      "translation": "I find German interesting because I like learning languages.",
+      "explanation": "Weil gives a reason. Notice lerne at the end of the subordinate clause."
+    },
+    {
+      "id": "speaking-3",
+      "topic": "speaking",
+      "level": "A1",
+      "prompt": "Buy a few seconds without inventing an answer.",
+      "german": "Which means: I need a moment?",
+      "options": [
+        "Ich brauche einen Moment.",
+        "Ich habe einen Moment gebraucht.",
+        "Ich bin einen Moment."
+      ],
+      "answer": "Ich brauche einen Moment.",
+      "completed": "Ich brauche einen Moment.",
+      "translation": "I need a moment.",
+      "explanation": "Ich brauche ... means I need ... . Moment is masculine, so the direct object is einen Moment."
+    },
+    {
+      "id": "speaking-4",
+      "topic": "speaking",
+      "level": "A1",
+      "prompt": "Ask what a word means.",
+      "german": "Was ___ dieses Wort?",
+      "options": [
+        "bedeutet",
+        "bedeuten",
+        "bedeutest"
+      ],
+      "answer": "bedeutet",
+      "completed": "Was bedeutet dieses Wort?",
+      "translation": "What does this word mean?",
+      "explanation": "Dieses Wort is singular, like es. Use bedeutet. The question word Was comes before the verb."
+    },
+    {
+      "id": "speaking-5",
+      "topic": "speaking",
+      "level": "A2",
+      "prompt": "Disagree without needing a speech.",
+      "german": "Which means: I see it differently?",
+      "options": [
+        "Ich sehe das anders.",
+        "Ich sehe das andere.",
+        "Ich anders sehe das."
+      ],
+      "answer": "Ich sehe das anders.",
+      "completed": "Ich sehe das anders.",
+      "translation": "I see it differently.",
+      "explanation": "Anders means differently. This sentence gives you a reusable way to introduce another opinion."
+    }
+  ],
+  "phrases": [
+    {
+      "id": "buy-time",
+      "title": "Buy ten seconds",
+      "german": "Ich brauche einen Moment.",
+      "english": "I need a moment.",
+      "note": "Use when you know something but need time to put it together."
+    },
+    {
+      "id": "repeat",
+      "title": "Run that back",
+      "german": "Können Sie das bitte wiederholen?",
+      "english": "Could you repeat that, please?",
+      "note": "Polite Sie for a teacher. With a friend: Kannst du das bitte wiederholen?"
+    },
+    {
+      "id": "slower",
+      "title": "A little slower",
+      "german": "Können Sie bitte langsamer sprechen?",
+      "english": "Could you speak more slowly, please?",
+      "note": "Langsamer is the comparative of langsam: slower."
+    },
+    {
+      "id": "meaning",
+      "title": "One word lost me",
+      "german": "Was bedeutet dieses Wort?",
+      "english": "What does this word mean?",
+      "note": "Replace dieses Wort with the actual word: Was bedeutet eigentlich?"
+    },
+    {
+      "id": "example",
+      "title": "Show me one",
+      "german": "Können Sie ein Beispiel geben?",
+      "english": "Could you give an example?",
+      "note": "Ein Beispiel means an example. Geben stays at the end after können."
+    },
+    {
+      "id": "unsure",
+      "title": "Start even if you are unsure",
+      "german": "Ich bin nicht sicher, aber ich glaube, dass ...",
+      "english": "I am not sure, but I think that ...",
+      "note": "Finish with your idea. In the dass clause, put the conjugated verb at the end: ... dass die Antwort richtig ist."
+    },
+    {
+      "id": "opinion",
+      "title": "Have an opinion",
+      "german": "Ich finde das gut, weil es Spaß macht.",
+      "english": "I think that is good because it is fun.",
+      "note": "Swap gut and the reason to fit your opinion. Weil sends macht to the end."
+    },
+    {
+      "id": "weekend",
+      "title": "The inevitable weekend question",
+      "german": "Am Wochenende habe ich Freunde getroffen.",
+      "english": "At the weekend I met friends.",
+      "note": "A sample to adapt: habe ... getroffen is the Perfekt of treffen. Use details that are true for you."
+    },
+    {
+      "id": "help",
+      "title": "Ask a friend",
+      "german": "Kannst du mir helfen?",
+      "english": "Can you help me?",
+      "note": "Informal du. Mir is dative because helfen takes dative."
+    }
+  ]
+}
