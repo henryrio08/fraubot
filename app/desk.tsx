@@ -1,16 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { AudioLines, BookOpen, Check, Copy, Download, Headphones, HelpCircle, Keyboard, LoaderCircle, Mic, Play, RotateCcw, Settings2, Square, Trash2, Volume2, X, Bookmark } from "lucide-react";
+import { AudioLines, BookOpen, Check, Copy, Download, GraduationCap, Headphones, HelpCircle, Keyboard, LoaderCircle, Mic, Play, RotateCcw, Settings2, Square, Trash2, Volume2, X, Bookmark } from "lucide-react";
 import { consumeEvents, partialResult, validResult } from "../lib/assist.mjs";
 import { demoAnswer, samples, type Mode, type Answer } from "../lib/demo";
 import { DEFAULT_RESPONSE_LENGTH, RESPONSE_LENGTHS, isResponseLength, type ResponseLength } from "../lib/reply-length.mjs";
 import RoomChat from "../components/room-chat";
 import GuestEntry from "../components/guest-entry";
+import StudyDesk, { type StudySection } from "../components/study-desk";
+import { addStudyCard } from "../lib/study.mjs";
+import { useStudy } from "../lib/use-study";
 
 type Turn = { id: string; text: string; time: string; source: "live" | "typed" | "demo"; sample?: number; answer?: Answer; mode?: Mode; length?: ResponseLength; busy?: boolean; error?: string; duration?: number; saved?: boolean; speaker?: string; ordinal?: number };
 type Config = { configured: boolean; signedIn: boolean; authMode?: "chatgpt" | "nickname"; provider: string; limits?: { replies: number; listeningSessions: number; sessionMinutes: number } };
-type Tab = "desk" | "notes" | "audio";
+type Tab = "desk" | "notes" | "audio" | "study";
+type HumorStyle = "dry" | "chaos";
+type LearnerLevel = "A1" | "A2" | "B1";
 type Recognition = { lang: string; continuous: boolean; interimResults: boolean; onresult: ((event: any) => void) | null; onerror: ((event: any) => void) | null; onend: (() => void) | null; start: () => void; stop: () => void; abort: () => void };
 const modes: { id: Mode; title: string; emoji: string }[] = [
   { id: "natural", title: "Normal", emoji: "😇" },
@@ -23,6 +28,11 @@ const uid = () => crypto.randomUUID();
 
 export default function Desk() {
   const [tab, setTab] = useState<Tab>("desk"); const [mode, setMode] = useState<Mode>("funny");
+  const [humorStyle, setHumorStyle] = useState<HumorStyle>("dry");
+  const [learnerLevel, setLearnerLevel] = useState<LearnerLevel>("A2");
+  const preferencesRef = useRef<{ humorStyle: HumorStyle; level: LearnerLevel }>({ humorStyle: "dry", level: "A2" });
+  const [studySection, setStudySection] = useState<StudySection>("drills");
+  const { study, updateStudy, storageNotice } = useStudy();
   const [responseLength, setResponseLength] = useState<ResponseLength>(DEFAULT_RESPONSE_LENGTH); const lengthRef = useRef<ResponseLength>(DEFAULT_RESPONSE_LENGTH);
   const [turns, setTurns] = useState<Turn[]>([]); const turnsRef = useRef<Turn[]>([]);
   const [selected, setSelected] = useState<string | null>(null); const [partial, setPartial] = useState("");
@@ -44,6 +54,11 @@ export default function Desk() {
   const patchTurn = (id: string, patch: Partial<Turn>) => updateTurns(items => items.map(t => t.id === id ? { ...t, ...patch } : t));
   useEffect(() => { modeRef.current = mode; }, [mode]); useEffect(() => { autoRef.current = autoReply; }, [autoReply]);
   useEffect(() => { try { const saved = localStorage.getItem("fraubot-response-length"); if (isResponseLength(saved)) { setResponseLength(saved); lengthRef.current = saved; } } catch {} }, []);
+  useEffect(() => { try {
+    const saved = JSON.parse(localStorage.getItem("fraubot-reply-preferences") || "{}");
+    if (saved?.humorStyle === "dry" || saved?.humorStyle === "chaos") { setHumorStyle(saved.humorStyle); preferencesRef.current.humorStyle = saved.humorStyle; }
+    if (["A1", "A2", "B1"].includes(saved?.level)) { setLearnerLevel(saved.level); preferencesRef.current.level = saved.level; }
+  } catch {} }, []);
   async function refreshConfig() { const response = await fetch("/api/config", { cache: "no-store" }); if (!response.ok) throw new Error("Connection check failed. Try refreshing."); const value = await response.json() as Config; if (typeof value.configured !== "boolean") throw new Error("Connection check failed."); configRef.current = value; setConfig(value); }
   useEffect(() => { void refreshConfig().catch(() => setNotice("Connection check failed. Try refreshing.")); }, []);
   useEffect(() => { scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" }); }, [turns.length, partial]);
@@ -83,17 +98,27 @@ export default function Desk() {
     const current = turnsRef.current.find(t => t.id === selected) || turnsRef.current.at(-1);
     if (current?.source === "demo") void analyze(current, modeRef.current, value);
   }
+  function changePreferences(next: Partial<{ humorStyle: HumorStyle; level: LearnerLevel }>) {
+    preferencesRef.current = { ...preferencesRef.current, ...next };
+    setHumorStyle(preferencesRef.current.humorStyle); setLearnerLevel(preferencesRef.current.level);
+    try { localStorage.setItem("fraubot-reply-preferences", JSON.stringify(preferencesRef.current)); } catch {}
+    const current = turnsRef.current.find(t => t.id === selected) || turnsRef.current.at(-1);
+    if (current?.source === "demo") void analyze(current);
+  }
+  function openStudy(section: StudySection = "drills") {
+    stopDemo(); stopCapture(); stopSpeech(); setStudySection(section); setTab("study");
+  }
   async function analyze(turn: Turn, chosen = modeRef.current, length = lengthRef.current) {
     if (turn.source !== "demo" && configRef.current?.authMode === "nickname" && !configRef.current.signedIn) { pendingReply.current = { turn, mode: chosen, length }; setGuestEntry(true); return; }
     stopSpeech();
     requestRef.current?.abort();
     updateTurns(items => items.map(t => t.busy ? { ...t, busy: false } : t));
-    if (turn.source === "demo") { patchTurn(turn.id, { answer: demoAnswer(turn.sample || 0, chosen, length), mode: chosen, length, busy: false, error: undefined }); return; }
+    if (turn.source === "demo") { patchTurn(turn.id, { answer: demoAnswer(turn.sample || 0, chosen, length, preferencesRef.current.humorStyle), mode: chosen, length, busy: false, error: undefined }); return; }
     const controller = new AbortController(); requestRef.current = controller;
     patchTurn(turn.id, { busy: true, error: undefined, mode: chosen, length, answer: undefined }); const start = performance.now();
     let resultText = ""; let completed = false;
     try {
-      const response = await fetch("/api/assist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: turn.text, mode: chosen, length, context: turnsRef.current.slice(0, turnsRef.current.findIndex(t => t.id === turn.id)).filter(t => t.source !== "demo").slice(-4).map(t => t.text) }), signal: controller.signal });
+      const response = await fetch("/api/assist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: turn.text, mode: chosen, length, ...preferencesRef.current, context: turnsRef.current.slice(0, turnsRef.current.findIndex(t => t.id === turn.id)).filter(t => t.source !== "demo").slice(-4).map(t => t.text) }), signal: controller.signal });
       if (!response.ok) { const err = await response.json() as { error?: string }; throw new Error(err.error || "Could not generate a reply."); }
       if (!response.body) throw new Error("The response was empty.");
       await consumeEvents(response.body, (event: any) => {
@@ -176,14 +201,23 @@ export default function Desk() {
     const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" })); const link = document.createElement("a"); link.href = url; link.download = "leute-session.txt"; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   async function copyReply() { if (!active?.answer?.german) return; try { await navigator.clipboard.writeText(active.answer.german); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { setNotice("Clipboard unavailable. Select the reply text to copy it."); } }
+  function saveReply() {
+    if (!active?.answer || active.busy || !study) return;
+    const result = addStudyCard(study, { ...active.answer, source: active.text, mode: active.mode || mode }, uid());
+    if (result.status === "saved") { updateStudy(() => result.state); setNotice("Saved. Find it in Practice → Saved lines."); }
+    else setNotice(result.status === "duplicate" ? "Already saved. It’s in Practice → Saved lines." : result.status === "full" ? "You have 100 saved lines. Remove one in Practice to make room." : "Save a complete Normal or frau destroyer reply.");
+  }
   function stopSpeech() {
     speechRef.current = null; window.speechSynthesis?.cancel(); setSpeaking(false);
   }
   function speakReply(rate = .85) {
-    if (!active?.answer?.german || !("speechSynthesis" in window)) { setNotice("Speech playback is unavailable in this browser."); return; }
+    if (active?.answer?.german) speakText(active.answer.german, rate);
+  }
+  function speakText(text: string, rate = .85) {
+    if (!("speechSynthesis" in window)) { setNotice("Speech playback is unavailable in this browser."); return; }
     if (listening || connecting || testing) { setNotice("Stop the microphone before playback so it doesn’t hear itself."); return; }
     stopSpeech();
-    const speech = new SpeechSynthesisUtterance(active.answer.german);
+    const speech = new SpeechSynthesisUtterance(text);
     speech.lang = "de-DE"; speech.rate = rate;
     const voices = window.speechSynthesis.getVoices();
     const voice = voices.find(v => v.lang.toLowerCase() === "de-de") || voices.find(v => v.lang.toLowerCase().startsWith("de"));
@@ -208,6 +242,7 @@ export default function Desk() {
     <header className="site-header">
       <div className="brand-lockup"><button className="wordmark" onClick={() => setTab("desk")} aria-label="LEUTE home">LEUTE<span>!</span></button><span className="project-name">fraubot</span></div>
       <nav className="utility-nav" aria-label="Tools">
+        <button className={`utility-button practice-nav ${tab === "study" ? "selected" : ""}`} onClick={() => openStudy()} aria-pressed={tab === "study"}><GraduationCap size={19} /><span>Practice</span></button>
         <RoomChat guestAccess={config?.authMode === "nickname"} onJoin={() => setGuestEntry(true)} />
         <button aria-label="History" title="History" className={tab === "notes" ? "utility-button selected" : "utility-button"} onClick={() => setTab(tab === "notes" ? "desk" : "notes")}><BookOpen size={18} /><span>History</span>{turns.length > 0 && <b>{turns.length}</b>}</button>
         <button aria-label="Mic check" title="Mic check" className={tab === "audio" ? "utility-button selected" : "utility-button"} onClick={() => setTab(tab === "audio" ? "desk" : "audio")}><Headphones size={18} /><span>Mic check</span></button>
@@ -216,7 +251,7 @@ export default function Desk() {
     </header>
 
     <main>
-      {config && !config.signedIn && <div className="sign-in-banner"><span>{config.authMode === "nickname" ? "Pick a nickname to use the mic, replies, and chat." : "Sign in for live translation and posting in chat."}</span>{config.authMode === "nickname" ? <button className="plain-button" onClick={() => setGuestEntry(true)}>Enter</button> : <a className="plain-button" href="/signin-with-chatgpt?return_to=%2F" target="_top">Sign in</a>}</div>}
+      {tab !== "study" && config && !config.signedIn && <div className="sign-in-banner"><span>{config.authMode === "nickname" ? "Pick a nickname to use the mic, replies, and chat. Practice is free to open." : "Sign in for live replies and chat. Practice works without signing in."}</span>{config.authMode === "nickname" ? <button className="plain-button" onClick={() => setGuestEntry(true)}>Enter</button> : <a className="plain-button" href="/signin-with-chatgpt?return_to=%2F" target="_top">Sign in</a>}</div>}
       {tab === "desk" && <>
         <section className="control-bar" aria-label="Listening controls">
           <button className={`listen-button ${listening || connecting ? "is-live" : ""}`} onClick={startSession}>
@@ -246,12 +281,18 @@ export default function Desk() {
             <span className="mode-emoji" aria-hidden="true">{m.emoji}</span><span><strong>{m.title}</strong></span><span className="mode-check">{mode === m.id && <Check size={14} strokeWidth={3} />}</span>
           </button>)}
         </section>
+        <div className="reply-preferences">
+          <label>My German<select aria-label="German level" value={learnerLevel} onChange={e => changePreferences({ level: e.target.value as LearnerLevel })}><option value="A1">A1 · keep it simple</option><option value="A2">A2 · getting there</option><option value="B1">B1 · more detail</option></select></label>
+          <label>Length<select aria-label="Reply length" value={responseLength} onChange={e => changeResponseLength(e.target.value)}>{RESPONSE_LENGTHS.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}</select></label>
+          {mode === "funny" && <div className="delivery-picker" role="group" aria-label="Humor delivery"><span>Delivery</span><div><button aria-pressed={humorStyle === "dry"} onClick={() => changePreferences({ humorStyle: "dry" })}>dry</button><button aria-pressed={humorStyle === "chaos"} onClick={() => changePreferences({ humorStyle: "chaos" })}>chaos</button></div></div>}
+          <small>For new replies + Again.<br />Demos update right away.</small>
+        </div>
 
         <div className="desk-grid">
           <section className="paper-panel transcript-panel">
             <div className="panel-heading"><h1><AudioLines size={19} />WHAT WAS SAID</h1><span className="language-tag">DE / EN</span></div>
             <div className="transcript-scroll" ref={scrollRef} role="log" aria-label="Conversation transcript" aria-live="polite">
-              {!turns.length && !partial && <div className="empty-conversation"><div className="huh-bubble" aria-hidden="true">ÄH<span>?</span></div><p>Waiting for German…</p></div>}
+              {!turns.length && !partial && <div className="empty-conversation"><div className="huh-bubble" aria-hidden="true">ÄH<span>?</span></div><p>German happened. We can work with that.</p><button className="text-button" onClick={runDemo}>Try a classroom example</button></div>}
               {turns.map(t => <button key={t.id} className={`transcript-turn ${active?.id === t.id ? "active" : ""}`} onClick={() => { setSelected(t.id); if (t.mode) { setMode(t.mode); modeRef.current = t.mode; } if (!t.answer && !t.busy) void analyze(t); }}>
                 <div className="turn-meta"><span>{t.source === "demo" ? "DEMO" : t.source === "typed" ? "TYPED" : t.speaker ? `SPEAKER ${t.speaker}` : "GERMAN"}</span><time>{t.time}</time>{t.saved && <Bookmark size={12} />}</div>
                 <p lang="de">{t.text}</p><div className="turn-translation">{t.answer?.translation || (t.busy ? "Translating…" : "Click to translate")}</div>
@@ -262,21 +303,27 @@ export default function Desk() {
           </section>
 
           <section className={`reply-card mode-accent-${mode}`} aria-live="polite" aria-busy={active?.busy || false}>
-            <div className="panel-heading"><h2>SAY THIS</h2><span className="reply-mode-tag">{chosenMode.emoji} {chosenMode.title}</span></div>
+            <div className="panel-heading"><h2>{mode === "funny" ? "FOR THE BIT" : mode === "gibberish" ? "ABSOLUTELY NOT GERMAN" : "TRY SAYING THIS"}</h2><span className="reply-mode-tag">{chosenMode.emoji} {chosenMode.title}</span></div>
             {active?.source === "demo" && <span className="example-label">PREWRITTEN DEMO</span>}
             {active?.error ? <div className="reply-error"><HelpCircle size={30} /><h3>Could not generate a reply.</h3><p>{active.error}</p><button className="solid-button" onClick={() => config?.configured ? void analyze(active) : setSettings(true)}>{config?.configured ? "Try again" : "Open settings"}</button></div> : active?.answer?.german ? <div className="answer-content">
               <p className="german-reply" lang="de">{active.answer.german}</p>
               <p className="english-reply">{active.answer.english || "Translating the reply…"}</p>
               {mode === "gibberish" && <span className="nonsense-label">Made-up German. On purpose.</span>}
+              {mode !== "gibberish" && active.answer.note && <div className="reply-learning"><span>USE THIS AGAIN</span><p>{active.answer.note}</p></div>}
             </div> : <div className="reply-empty"><h3>{active?.busy ? "Generating reply…" : "No reply yet."}</h3></div>}
             <div className="reply-actions">
               <button onClick={copyReply} disabled={!active?.answer?.german}>{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? "Copied" : "Copy"}</button>
               <button onClick={() => speaking ? stopSpeech() : speakReply()} disabled={!active?.answer?.german} aria-label={speaking ? "Stop reply audio" : "Hear the German reply"}>{speaking ? <Square size={16} /> : <Volume2 size={18} />}<span>{speaking ? "Stop" : "Hear it"}</span></button>
               <button className="regenerate" aria-label="Regenerate reply" disabled={!active || active.busy} onClick={() => active && void analyze(active)}><RotateCcw size={17} /><span>Again</span></button>
+              {(mode === "natural" || mode === "funny") && <button onClick={saveReply} disabled={!study || !active?.answer?.german || !active.answer.english || active.busy}><Bookmark size={16} />Save line</button>}
             </div>
+            {mode === "funny" && active?.answer?.german && <button className="straight-answer" disabled={active.busy} onClick={() => modeSelect("natural")}>Need a straight answer? Try Normal.</button>}
           </section>
         </div>
+        <aside className="practice-nudge"><div><GraduationCap size={23} /><p><strong>Know it next time.</strong><span>Five questions. Actual explanations. No AI connection needed.</span></p></div><button className="plain-button" onClick={() => openStudy()}>Quick practice</button><button className="text-button" onClick={() => openStudy("phrases")}>I just got called on</button></aside>
       </>}
+
+      {tab === "study" && <StudyDesk key={studySection} study={study} updateStudy={updateStudy} storageNotice={storageNotice} initialSection={studySection} onHear={text => speakText(text)} onBack={() => { stopSpeech(); setTab("desk"); }} />}
 
       {tab === "notes" && <section className="paper-panel notes-panel">
         <div className="panel-heading"><h1>HISTORY <span className="count">{turns.length}</span></h1><div className="heading-actions"><button className="plain-button" onClick={exportNotes} disabled={!turns.length}><Download size={16} />Save text</button><button className="icon-button" aria-label="Back to listening" onClick={() => setTab("desk")}><X size={20} /></button></div></div>
@@ -291,7 +338,7 @@ export default function Desk() {
         </section>
       </div></section>}
 
-      <footer className="site-footer"><span>Use the mic with everyone’s permission.</span><button className="connection-button" onClick={() => setSettings(true)}>{config === null ? "Connecting…" : config.configured ? <><Check size={14} />Connected</> : "Set up connection"}</button></footer>
+      <footer className="site-footer"><span>{tab === "study" ? "Practice and saved lines stay in this browser." : "Use the mic with everyone’s permission."}</span>{tab !== "study" && <button className="connection-button" onClick={() => setSettings(true)}>{config === null ? "Connecting…" : config.configured ? <><Check size={14} />Connected</> : "Set up connection"}</button>}</footer>
     </main>
 
     {guestEntry && <GuestEntry onClose={() => { setGuestEntry(false); pendingReply.current = null; }} onJoined={async () => { await refreshConfig(); setGuestEntry(false); const pending = pendingReply.current; pendingReply.current = null; if (pending) void analyze(pending.turn, pending.mode, pending.length); }} />}
