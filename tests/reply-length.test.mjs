@@ -71,3 +71,16 @@ test("Gibberish demos mix word sizes and endings instead of repeating one suffix
     }
   }
 });
+
+test("chaos demos fit every length and give different paired German and English", () => {
+  for (let sample = 0; sample < 3; sample++) for (const { id } of RESPONSE_LENGTHS) {
+    const dry = demoReply(sample, "funny", id);
+    const chaos = demoReply(sample, "funny", id, "chaos");
+    const { min, max } = replyLengthProfile("funny", id);
+    const count = chaos.german.split(/\s+/).length;
+    assert.ok(count >= min && count <= max, `${sample} ${id}: ${count}`);
+    assert.notEqual(chaos.german, dry.german);
+    assert.notEqual(chaos.english, dry.english);
+    assert.match(chaos.german, /[.!?]$/);
+  }
+});

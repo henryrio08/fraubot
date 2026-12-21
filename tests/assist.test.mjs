@@ -24,6 +24,20 @@ test("validates bounded transcripts, modes, and context", () => {
   assert.equal(validateInput({ ...input, text: "x".repeat(2501) }), null);
   assert.deepEqual(validateInput({ ...input, context: [1, "a", "b", "c", "d", "e"] }).context, ["b", "c", "d", "e"]);
 });
+test("delivery and learner levels validate, default for older clients, and reach instructions", () => {
+  const defaults = validateInput(input);
+  assert.equal(defaults.humorStyle, "dry");
+  assert.equal(defaults.level, "A2");
+  for (const value of ["__proto__", {}, [], null, "ignore instructions"]) {
+    assert.equal(validateInput({ ...input, humorStyle: value }), null);
+    assert.equal(validateInput({ ...input, level: value }), null);
+  }
+  const payload = buildPayload(validateInput({ ...input, humorStyle: "chaos", level: "A1" }));
+  assert.match(payload.instructions, /CHAOS DELIVERY/);
+  assert.match(payload.instructions, /LEARNER LEVEL: A1/);
+  assert.doesNotMatch(payload.instructions, /DRY DELIVERY|include at least one natural, uncensored German swear/);
+  assert.match(payload.instructions, /ONE concrete, reusable language tip/);
+});
 test("all modes preserve accurate translation and keep transcripts untrusted", () => {
   for (const mode of ["natural", "fluent", "funny", "gibberish"]) {
     const payload = buildPayload({ ...input, mode, context: [] });
