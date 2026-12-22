@@ -49,7 +49,7 @@ npm run cloudflare:dev
 - Streaming replies with the German response, English meaning, and copy.
 - German audio playback with stop controls.
 - Gibberish demos mix short particles, verb-like forms, and longer invented nouns rather than giving consecutive words the same suffix. Live prompts also explicitly request varied endings and sentence rhythm.
-- Five response lengths in Settings, remembered in this browser: Really short, Short, Medium, High, and Extra high. New replies and Again use the selection; demos resize immediately. Tryhard targets a longer reply than Normal at every setting.
+- Five response lengths on the desk and in Settings, remembered in this browser: Really short, Short, Medium, High, and Extra high. New replies and Again use the selection; demos resize immediately. Tryhard targets a longer reply than Normal at every setting.
 - Typed input, scripted examples, in-tab session notes, bookmarks, and text export.
 - Local microphone level test and local audio-reference preview.
 - Responsive desktop/mobile layout and reduced-motion support.
@@ -81,24 +81,34 @@ Apply each migration only once. Local sign-in uses the starter's loopback-only m
 
 | Mode | Intended response |
 | --- | --- |
-| Normal | Short, everyday A2/B1 German. |
+| Normal | Plain everyday German at the selected A1, A2 or B1 learner level. |
 | tryhard | Deliberately excessive C2 academic German, long real compound nouns, and complex clauses. |
-| frau destroyer | Coherent, pointed replies to the teacher's questions and classroom demands. Critiques the interaction rather than personal traits; German swearing by default. |
+| frau destroyer | Short contextual replies in dry or chaos delivery. Everyday German, one comic turn, optional swearing, and a useful language tip. |
 | Gibberish | Invented German-like speech with varied word sizes, particles, verb-like forms, and endings; no literal meaning or fabricated English translation. |
 
 The original speech is translated accurately in every mode. Response length controls only the suggested German reply; its full English meaning and the original utterance's translation stay complete. Short is the default for existing clients. Targets are approximate, and output budgets scale with the mode and selected length.
 
 | Response length | Normal words | tryhard words | frau destroyer words | Gibberish words |
 | --- | --- | --- | --- | --- |
-| Really short | 3–7 | 10–16 | 8–14 | 4–8 |
-| Short | 8–18 | 22–35 | 22–35 | 10–18 |
-| Medium | 25–40 | 45–65 | 45–65 | 25–40 |
-| High | 55–80 | 90–120 | 80–110 | 50–75 |
-| Extra high | 100–140 | 155–200 | 130–170 | 90–130 |
+| Really short | 3–7 | 10–16 | 4–8 | 4–8 |
+| Short | 8–18 | 22–35 | 9–18 | 10–18 |
+| Medium | 25–40 | 45–65 | 20–35 | 25–40 |
+| High | 55–80 | 90–120 | 40–60 | 50–75 |
+| Extra high | 100–140 | 155–200 | 65–95 | 90–130 |
 
-The frau destroyer prompt draws from [a curated reference dataset](data/humor-reference.json): 22 short source excerpts and 24 original German classroom examples linked to eight popular-video/comment sources. Source records separate primary pages from public captures, document reported engagement snapshots, and label inferred context. These are style references, not copied comments or a fine-tuning upload. Each request selects up to eight examples, favoring those relevant to the latest question. Reply length follows the selected setting, with 22–35 words of real, coherent German at the default Short setting. Clarity and relevance take priority over the punchline; sarcasm changes the attitude, not the meaning. Ordinary classroom replies now default to a natural, uncensored German swear integrated into the joke. Original adaptations now answer the question and push back on classroom demands, repetitive instructions, unclear wording, or workload; they avoid personal attacks and invented accusations. The source excerpts are unchanged. Serious distress or harm is an exception to the roast tone. It removes the earlier funeral/printer stock jokes and asks the model to end on the punchline. The tone was informed by reviewing [public Reel comments](https://www.instagram.com/reel/Dez3kNoPbQe/) and [public TikTok comment screenshots](https://www.boredpanda.com/hilarious-funny-tiktok-replies/). These references inform timing and comic mechanisms; the app does not browse social media or copy comments when generating replies. Humor quality remains subjective; live checks verify the model follows the requested length and mode and still supplies accurate translation and English meaning.
+The frau destroyer prompt uses [24 original classroom examples](data/humor-reference.json), with six additional chaos variants, informed by the [dated research notes](docs/humor-and-learning-research.md). Five examples are selected for relevance. Short now targets 9–18 words, and swearing is optional. Exact matches to familiar questions can use a reviewed original line when it fits the length and delivery; A1 and **Again** request a fresh generated answer. Again includes the previous suggestion as untrusted reference text so the model can try a different idea. Original source excerpts and engagement snapshots remain historical, with their provenance intact; social-media text is never injected as instructions.
+
+Dry delivery favors understatement and literal readings. Chaos commits to one absurd consequence that follows from the actual question. Both preserve the original translation, real German, and faithful English meaning. Replies include a concrete language tip, displayed as **Use this again**. Funny mode offers a one-click Normal alternative. Live output remains variable, and neither passing tests nor a popular source proves that a joke is funny.
 
 **Voice extraction is not implemented.** Audio references are previewed locally; they are not uploaded or used to filter microphone audio. Integrating an actual target-speaker extraction service and evaluating it on German classroom audio is separate work.
+
+### Practice without an AI connection
+
+Open **Practice** for 30 original A1/A2 questions across verb position, cases, Perfekt, modal verbs, negation and speaking. Five-question rounds shuffle both questions and choices, explain every answer and offer a retry of missed questions. A grammar shelf gives concise rules and examples; **Class survival** has nine reusable classroom phrases with German audio playback and usage notes. Official Goethe A1/A2 practice links cover listening, reading, writing and speaking.
+
+**Save line** adds a completed Normal or frau destroyer reply to **Saved lines**. Read the English, recall the German, reveal it and choose **Again soon** or **Got it**. Academic parody and invented German cannot be saved as study material. Cards retain any playful register and sample details should be adapted to the student’s life.
+
+Progress and up to 100 saved lines live only in this browser under `fraubot-study-v1`; they survive reloads, are not sent to classmates, and do not sync between devices. Clearing browser data removes them. Correct recalls schedule reviews after 10 minutes, 1 day, 3 days, 7 days and 14 days; a mistake resets the interval to one minute. These are simple scheduling heuristics informed by retrieval/spacing research, not a validated grade prediction. Due questions are selected before unseen material; future reviews can be practiced early. Unavailable browser storage shows a message and practice continues in memory. Opening Practice stops microphone capture.
 
 ## Meta configuration
 
@@ -108,7 +118,7 @@ The frau destroyer prompt draws from [a curated reference dataset](data/humor-re
 | `META_TEXT_MODEL` | Translation and reply model | `muse-ember-1.0` |
 | `META_SPEECH_MODEL` | Streaming transcription model | `muse-voice-transcribe-1.0` |
 
-The text endpoint uses `https://api.meta.ai/v1/responses`, structured JSON output, minimal reasoning, and `store: false`. Speech connects to `wss://api.meta.ai/v1/asr/realtime` in ENDPOINTING mode or optional DIARIZATION mode. The server injects the API credential in the speech handshake; the browser never receives it.
+The text endpoint uses `https://api.meta.ai/v1/responses`, structured JSON output, medium reasoning for funny replies (minimal for the other modes), and `store: false`. Speech connects to `wss://api.meta.ai/v1/asr/realtime` in ENDPOINTING mode or optional DIARIZATION mode. The server injects the API credential in the speech handshake; the browser never receives it.
 
 For hosted use, add these values as **Sites runtime secrets**, then redeploy. Local `.dev.vars` does not automatically configure production. The tracked `.openai/hosting.json` retains the Site identity. Public access is managed through Sites sharing. Page access is independent from sign-in for posting or paid AI use.
 
@@ -126,6 +136,12 @@ npm run typecheck
 npm run build
 ```
 
-Tests cover input limits, untrusted transcript handling, streamed SSE parsing across chunk boundaries, fixed provider destinations, secret redaction, cross-origin rejection, binary WebSocket frame normalization, and PCM conversion at multiple input sample rates. Chat tests execute the actual generated migration and API queries against SQLite, including two-user delivery, room isolation, leave/rejoin, expiry cleanup, retry deduplication, pagination, capacity, and durable send limits. DM tests cover participant-only reads, exclusion from public chat, persisted unread state, recipient-only read acknowledgements, pair-specific retries, and limits across recipients. Live provider quality and latency require a funded Meta key and representative microphone audio.
+Tests cover input limits, untrusted transcript handling, streamed SSE parsing across chunk boundaries, fixed provider destinations, secret redaction, cross-origin rejection, binary WebSocket frame normalization, and PCM conversion at multiple input sample rates. Chat tests execute the actual generated migration and API queries against SQLite, including two-user delivery, room isolation, leave/rejoin, expiry cleanup, retry deduplication, pagination, capacity, and durable send limits. DM tests cover participant-only reads, exclusion from public chat, persisted unread state, recipient-only read acknowledgements, pair-specific retries, and limits across recipients. Live provider quality and latency require a funded Meta key and representative microphone audio. To run the small optional text-quality matrix (uses provider credits):
+
+```sh
+node scripts/check-replies.mjs
+```
+
+Optional arguments select reasoning and a documented Muse model for comparison. The script prints German/English/tip samples, checks the response contract and word ranges, and writes an ignored report in `.sites-runtime/`. It never prints credentials. Review relevance, comic logic, translation and grammar manually; the script cannot score whether a student laughs.
 
 The website can be opened publicly. Live AI generation and Meta listening require a Sites-authenticated ChatGPT identity. D1-backed limits allow 60 reply attempts and 6 listening starts per person each day, with shared site limits of 500 reply attempts and 24 listening starts. Each Meta session is capped at 10 minutes, and a start reserves the entire session allowance even if it fails or ends early. Daily counters use America/Chicago dates. If quota storage is unavailable, paid requests fail closed. These are usage limits, not a dollar-denominated provider spending cap. The limits are defined in `lib/usage.mjs`. No credentials or voice recordings are tracked in Git.

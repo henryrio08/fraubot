@@ -45,3 +45,14 @@ The older [humor reference dataset](../data/humor-reference.json) contains publi
 5. Verify actual behavior: topic matching, request validation, demo translation pairs, review scheduling, storage recovery, mobile layout and keyboard use.
 
 Automated checks cannot establish that a joke lands. A useful next user test is to show classmates a small set of unlabeled old/new pairs, ask which they would actually send, and record the line they found forced. Do the same for explanations: ask a student to answer a new variation without looking. Do not claim either test has happened until it has.
+
+## What we actually checked
+
+- Browser: completed a five-question case round with a deliberate mistake, inspected its explanation, retried the missed question, saved a reply, revealed and rated it, and verified saved lines and progress after reloading.
+- Layout: inspected the desk and practice screens at the normal preview size, 375px and 1280px. The 375px phrase bank had no horizontal overflow.
+- Live text: tested the eight-question matrix repeatedly while revising prompts, including exact classroom questions, novel group-work/food questions, and A1/A2 Normal answers. All samples in the final matrix met the four-field response contract and selected word range. This measures structure, not humor.
+- A more expensive model comparison was slower and still produced weak or illogical jokes. The default model remains Muse Ember 1.0. Funny mode gets a moderate reasoning budget; other modes keep minimal reasoning. See [Meta's reasoning documentation](https://dev.meta.ai/docs/reasoning).
+- Live testing exposed invented timetable details, a notebook magically doing homework after a student becomes invisible, and unrelated food personification. The prompt now rules out those failure patterns. Reviewed lines handle exact matching questions; new wording and Again still generate fresh output and remain variable.
+- The deterministic practice material has explanations and manually reviewed German examples. AI tips are generated and can still be wrong; the app does not claim a measured improvement in grades or a tested approval rate among teens.
+
+The eight questions are a development smoke matrix, not an independent benchmark: prompt revisions were informed by these examples. Classroom testing with actual students has not happened. Voice recognition quality and audio at a real classroom distance have not been re-evaluated in this change.
