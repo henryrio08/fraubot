@@ -1,6 +1,6 @@
 # fraubot / LEUTE!
 
-A German translator with one big listen button, live captions, and four reply modes. Built with React, TypeScript, Vinext, and Cloudflare Workers. Uses Meta Model API credits from [dev.meta.ai](https://dev.meta.ai/).
+A German classroom soundboard with the LEUTE clip, live captions, frau destroyer, Gibberish, tryhard and Normal replies. Built with React, TypeScript, Vinext, and Cloudflare Workers. Uses Meta Model API credits from [dev.meta.ai](https://dev.meta.ai/).
 
 ## Run locally
 
@@ -39,6 +39,10 @@ npm run cloudflare:dev
 ```
 
 `npm run cloudflare:build` produces a reviewable standalone build at `.cloudflare/dist` without deploying. Normal `npm run dev` / `npm run build` retain the Sites integration.
+
+## Interface
+
+The compact soundboard puts frau destroyer and Gibberish first, beside the LEUTE clip, listening, typed input and demo controls. The [design comparison](docs/design-direction.md) records the authored web references and the rejected study-tool direction.
 
 ## Features
 
@@ -98,17 +102,9 @@ The original speech is translated accurately in every mode. Response length cont
 
 The frau destroyer prompt uses [24 original classroom examples](data/humor-reference.json), with six additional chaos variants, informed by the [dated research notes](docs/humor-and-learning-research.md). Five examples are selected for relevance. Short now targets 9–18 words, and swearing is optional. Exact matches to familiar questions can use a reviewed original line when it fits the length and delivery; A1 and **Again** request a fresh generated answer. Again includes the previous suggestion as untrusted reference text so the model can try a different idea. Original source excerpts and engagement snapshots remain historical, with their provenance intact; social-media text is never injected as instructions.
 
-Dry delivery favors understatement and literal readings. Chaos commits to one absurd consequence that follows from the actual question. Both preserve the original translation, real German, and faithful English meaning. Replies include a concrete language tip, displayed as **Use this again**. Funny mode offers a one-click Normal alternative. Live output remains variable, and neither passing tests nor a popular source proves that a joke is funny.
+Dry delivery favors understatement and literal readings. Chaos commits to one absurd consequence that follows from the actual question. Both preserve the original translation, real German, and faithful English meaning. The interface centers frau destroyer, Gibberish, tryhard, the LEUTE clip and chat. Saved lines, practice rounds and unsolicited grammar tips have been removed. Live output remains variable, and neither passing tests nor a popular source proves that a joke is funny.
 
 **Voice extraction is not implemented.** Audio references are previewed locally; they are not uploaded or used to filter microphone audio. Integrating an actual target-speaker extraction service and evaluating it on German classroom audio is separate work.
-
-### Practice without an AI connection
-
-Open **Practice** for 30 original A1/A2 questions across verb position, cases, Perfekt, modal verbs, negation and speaking. Five-question rounds shuffle both questions and choices, explain every answer and offer a retry of missed questions. A grammar shelf gives concise rules and examples; **Class survival** has nine reusable classroom phrases with German audio playback and usage notes. Official Goethe A1/A2 practice links cover listening, reading, writing and speaking.
-
-**Save line** adds a completed Normal or frau destroyer reply to **Saved lines**. Read the English, recall the German, reveal it and choose **Again soon** or **Got it**. Academic parody and invented German cannot be saved as study material. Cards retain any playful register and sample details should be adapted to the student’s life.
-
-Progress and up to 100 saved lines live only in this browser under `fraubot-study-v1`; they survive reloads, are not sent to classmates, and do not sync between devices. Clearing browser data removes them. Correct recalls schedule reviews after 10 minutes, 1 day, 3 days, 7 days and 14 days; a mistake resets the interval to one minute. These are simple scheduling heuristics informed by retrieval/spacing research, not a validated grade prediction. Due questions are selected before unseen material; future reviews can be practiced early. Unavailable browser storage shows a message and practice continues in memory. Opening Practice stops microphone capture.
 
 ## Meta configuration
 

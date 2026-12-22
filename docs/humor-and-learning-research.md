@@ -1,4 +1,6 @@
-# fraubot: funny enough to open, useful enough to keep
+# Earlier humor and learning research
+
+The study-tool direction below was rejected by the owner and removed. The current product brief is [the classroom soundboard design](design-direction.md). This file is retained as research history.
 
 Research checked December 21, 2026. Audience: US high school students learning German, roughly A1–B1. These are product hypotheses, not a claim that a whole generation finds the same things funny.
 
