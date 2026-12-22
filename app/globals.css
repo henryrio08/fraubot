@@ -508,3 +508,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .reply-actions button>span { display: inline; }
 }
 @media(max-width:370px) { .site-header { gap: 12px; } .wordmark { font-size: 23px; } .utility-nav { gap: 3px; } .utility-button { width: 34px; min-width: 34px; } }
+
+.speaker-follow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 13px; padding: 0 0 20px; font-size: 14px; }
+.speaker-follow>label { font-weight: 600; }
+.speaker-follow>select { min-height: 38px; max-width: 100%; padding: 7px 12px; border: 1px solid #8d9285; border-radius: 2px; background: #f6f7f2; font-size: 14px; }
+.speaker-follow>span { color: #48563e; font-size: 14px; line-height: 1.5; }
+.speaker-follow>small { display: block; width: 100%; color: #62665e; font-size: 12px; line-height: 1.5; }
+.speaker-turn { border-bottom: 1px solid #d3d7cb; padding-bottom: 9px; }
+.speaker-turn.not-followed .transcript-turn { background: transparent; }
+.speaker-turn.not-followed .turn-translation { font-size: 13px; color: #737b68; }
+.follow-caption { display: block; margin: 0 13px 5px; min-height: 34px; padding: 6px 10px; border: 1px solid #8d9285; border-radius: 2px; background: #f6f7f2; font-size: 13px; }
+.follow-caption[aria-pressed="true"] { background: #c6d0b9; }

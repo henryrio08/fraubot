@@ -7,8 +7,9 @@ import { demoAnswer, samples, type Mode, type Answer } from "../lib/demo";
 import { DEFAULT_RESPONSE_LENGTH, RESPONSE_LENGTHS, isResponseLength, type ResponseLength } from "../lib/reply-length.mjs";
 import RoomChat from "../components/room-chat";
 import GuestEntry from "../components/guest-entry";
+import { SpeakerTurns, followsSpeaker } from "../lib/speaker-follow.mjs";
 
-type Turn = { id: string; text: string; time: string; source: "live" | "typed" | "demo"; sample?: number; answer?: Answer; mode?: Mode; length?: ResponseLength; busy?: boolean; error?: string; duration?: number; saved?: boolean; speaker?: string; ordinal?: number };
+type Turn = { id: string; text: string; time: string; source: "live" | "typed" | "demo"; sample?: number; answer?: Answer; mode?: Mode; length?: ResponseLength; busy?: boolean; error?: string; duration?: number; saved?: boolean; speaker?: string; mixed?: boolean; session?: string; ordinal?: number };
 type Config = { configured: boolean; signedIn: boolean; authMode?: "chatgpt" | "nickname"; provider: string; limits?: { replies: number; listeningSessions: number; sessionMinutes: number } };
 type Tab = "desk" | "notes" | "audio";
 type HumorStyle = "dry" | "chaos";
@@ -38,7 +39,8 @@ export default function Desk() {
   const [shouting, setShouting] = useState(false); const shoutRef = useRef<HTMLAudioElement | null>(null);
   const [typed, setTyped] = useState(false); const [input, setInput] = useState(""); const [notice, setNotice] = useState("");
   const [level, setLevel] = useState(0); const [testing, setTesting] = useState(false); const [noise, setNoise] = useState(true);
-  const [engine, setEngine] = useState<"meta" | "browser">("meta"); const [speakers, setSpeakers] = useState(false); const [autoReply, setAutoReply] = useState(true);
+  const [engine, setEngine] = useState<"meta" | "browser">("meta"); const [speakers, setSpeakers] = useState(true); const [autoReply, setAutoReply] = useState(true);
+  const [follow, setFollow] = useState("choose"); const followRef = useRef("choose"); const speakerSession = useRef("");
   const [reference, setReference] = useState<{ name: string; url: string } | null>(null); const [copied, setCopied] = useState(false); const [speaking, setSpeaking] = useState(false); const speechRef = useRef<SpeechSynthesisUtterance | null>(null); const [elapsed, setElapsed] = useState(0);
   const modeRef = useRef(mode); const autoRef = useRef(autoReply); const liveRef = useRef(false); const demoIndex = useRef(0); const sequenceRef = useRef(0);
   const streamRef = useRef<MediaStream | null>(null); const contextRef = useRef<AudioContext | null>(null); const socketRef = useRef<WebSocket | null>(null);
@@ -100,7 +102,16 @@ export default function Desk() {
     const current = turnsRef.current.find(t => t.id === selected) || turnsRef.current.at(-1);
     if (current?.source === "demo") void analyze(current);
   }
+  function changeFollow(value: string) {
+    followRef.current = value; setFollow(value);
+    requestRef.current?.abort();
+    updateTurns(items => items.map(t => t.busy ? { ...t, busy: false, answer: undefined } : t));
+    const latest = turnsRef.current.filter(t => followsSpeaker(t, speakerSession.current, value)).at(-1);
+    setSelected(latest?.id || null);
+    if (latest && latest.source === "live" && !latest.answer && autoRef.current) void analyze(latest);
+  }
   async function analyze(turn: Turn, chosen = modeRef.current, length = lengthRef.current, fresh = false) {
+    if (!followsSpeaker(turn, speakerSession.current, followRef.current)) return;
     if (turn.source !== "demo" && configRef.current?.authMode === "nickname" && !configRef.current.signedIn) { pendingReply.current = { turn, mode: chosen, length, fresh }; setGuestEntry(true); return; }
     stopSpeech();
     requestRef.current?.abort();
@@ -110,7 +121,7 @@ export default function Desk() {
     patchTurn(turn.id, { busy: true, error: undefined, mode: chosen, length, answer: undefined }); const start = performance.now();
     let resultText = ""; let completed = false;
     try {
-      const response = await fetch("/api/assist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: turn.text, mode: chosen, length, ...preferencesRef.current, fresh, previousReply: fresh ? turn.answer?.german || "" : "", context: turnsRef.current.slice(0, turnsRef.current.findIndex(t => t.id === turn.id)).filter(t => t.source !== "demo").slice(-4).map(t => t.text) }), signal: controller.signal });
+      const response = await fetch("/api/assist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: turn.text, mode: chosen, length, ...preferencesRef.current, fresh, previousReply: fresh ? turn.answer?.german || "" : "", context: turnsRef.current.slice(0, turnsRef.current.findIndex(t => t.id === turn.id)).filter(t => t.source !== "demo" && followsSpeaker(t, speakerSession.current, followRef.current)).slice(-4).map(t => t.text) }), signal: controller.signal });
       if (!response.ok) { const err = await response.json() as { error?: string }; throw new Error(err.error || "Could not generate a reply."); }
       if (!response.body) throw new Error("The response was empty.");
       await consumeEvents(response.body, (event: any) => {
@@ -127,11 +138,11 @@ export default function Desk() {
   }
   function addFinal(text: string, source: Turn["source"] = "live", speaker?: string, sample?: number, ordinal = ++sequenceRef.current, preservePartial = false) {
     if (!text.trim()) return;
-    const turn: Turn = { id: uid(), text: text.trim(), time: now(), source, sample, speaker, ordinal };
+    const turn: Turn = { id: uid(), text: text.trim(), time: now(), source, sample, speaker, ordinal, session: source === "live" ? speakerSession.current : undefined };
     const isLatest = !turnsRef.current.some(t => (t.ordinal || 0) > ordinal);
     updateTurns(items => [...items, turn].sort((a, b) => (a.ordinal || 0) - (b.ordinal || 0)).slice(-80));
     if (!preservePartial) setPartial("");
-    if (isLatest) { setSelected(turn.id); if (autoRef.current || source !== "live") void analyze(turn); }
+    if (isLatest && followsSpeaker(turn, speakerSession.current, followRef.current)) { setSelected(turn.id); if (autoRef.current || source !== "live") void analyze(turn); }
   }
   async function startSession() {
     stopSpeech();
@@ -140,6 +151,9 @@ export default function Desk() {
     if (!config?.signedIn) { if (config?.authMode === "nickname") setGuestEntry(true); else setNotice("Sign in to use live translation and replies."); return; }
     if (engine === "meta" && !config?.configured) { setSettings(true); return; }
     startingRef.current = true; setConnecting(true); setNotice(""); stopDemo();
+    speakerSession.current = uid();
+    const nextFollow = engine === "browser" || !speakers || followRef.current === "all" ? "all" : "choose";
+    followRef.current = nextFollow; setFollow(nextFollow); setSelected(null);
     try {
       const { context, source } = await attachMicrophone();
       if (!startingRef.current) return;
@@ -155,24 +169,43 @@ export default function Desk() {
       } else {
         await context.audioWorklet.addModule("/pcm-worklet.js");
         const socket = new WebSocket(`${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/api/speech?speakers=${speakers ? "1" : "0"}`); socketRef.current = socket;
-        let ready = false; const labels = new Map<number, string>(); const ordering = new Map<number, number>(); let currentTurn = 0;
+        let ready = false; const attribution = new SpeakerTurns(); const ids = new Map<number, string>(); const ordering = new Map<number, number>(); let currentTurn = 0;
+        const session = speakerSession.current;
         const timer = setTimeout(() => { if (!ready) { setNotice("Speech connection timed out. Check Meta API access and school network settings."); stopCapture(false); } }, 20000);
         socket.onmessage = event => {
           try {
             const message = JSON.parse(event.data);
+            if (speakerSession.current !== session || (message.type === "ready" && socketRef.current !== socket)) return;
             if (message.type === "ready") {
               ready = true; clearTimeout(timer); liveRef.current = true; setListening(true); setConnecting(false); setElapsed(0);
               const node = new AudioWorkletNode(context, "pcm-stream"); const silent = context.createGain(); silent.gain.value = 0;
               source.connect(node); node.connect(silent).connect(context.destination);
               node.port.onmessage = e => { if (liveRef.current && socket.readyState === WebSocket.OPEN) { if (socket.bufferedAmount > 240000) { setNotice("The network is falling behind. Session stopped to avoid delayed captions."); stopCapture(false); } else socket.send(e.data); } };
             } else if (message.type === "speechStart") { currentTurn = message.turnId; ordering.set(currentTurn, ++sequenceRef.current); }
-            else if (message.type === "speaker") { labels.set(currentTurn, message.label); }
+
             else if (message.type === "transcript") setPartial(message.transcript || "");
-            else if (message.type === "speechComplete") { addFinal(message.transcript, "live", labels.get(message.turnId), undefined, ordering.get(message.turnId), message.turnId !== currentTurn); labels.delete(message.turnId); ordering.delete(message.turnId); }
+            else if (message.type === "speechComplete" && !speakers) { addFinal(message.transcript, "live", undefined, undefined, ordering.get(message.turnId), message.turnId !== currentTurn); ordering.delete(message.turnId); }
             else if (message.type === "error") { setNotice(message.message || "Speech service error."); stopCapture(false); }
+            if (speakers) for (const result of attribution.accept(message)) {
+              let id = ids.get(result.turnId);
+              if (!id) {
+                id = uid(); ids.set(result.turnId, id);
+                const turn: Turn = { id, text: result.text, source: "live", time: now(), session, speaker: result.speaker, mixed: result.mixed, ordinal: ordering.get(result.turnId) || ++sequenceRef.current };
+                updateTurns(items => [...items, turn].sort((a, b) => (a.ordinal || 0) - (b.ordinal || 0)).slice(-80));
+              } else patchTurn(id, { speaker: result.speaker, mixed: result.mixed });
+              if (message.type === "speechComplete" && message.turnId === currentTurn) setPartial("");
+              const turn = turnsRef.current.find(t => t.id === id);
+              if (!turn) continue;
+              if (!followsSpeaker(turn, session, followRef.current)) {
+                if (turn.busy) { requestRef.current?.abort(); patchTurn(turn.id, { busy: false, answer: undefined }); }
+                continue;
+              }
+              const latest = turnsRef.current.filter(t => followsSpeaker(t, session, followRef.current)).at(-1);
+              if (latest?.id === turn.id && autoRef.current && !turn.answer && !turn.busy) { setSelected(turn.id); void analyze(turn); }
+            }
           } catch { setNotice("An unreadable speech event was received."); }
         };
-        socket.onerror = () => { clearTimeout(timer); setNotice("Could not connect to Meta speech. Check the API key, model access, and network."); stopCapture(false); };
+        socket.onerror = () => { if (speakerSession.current !== session) return; clearTimeout(timer); setNotice("Could not connect to Meta speech. Check the API key, model access, and network."); stopCapture(false); };
         socket.onclose = event => { clearTimeout(timer); if (socketRef.current === socket) { const wasLive = liveRef.current; stopCapture(false); if (wasLive && event.code !== 1000) setNotice("The speech connection dropped. Your transcript is still here; start again to reconnect."); } };
       }
     } catch (error) { stopCapture(false); setNotice(error instanceof Error ? error.message : "Could not start the microphone."); }
@@ -184,9 +217,10 @@ export default function Desk() {
     words.forEach((_, i) => demoTimers.current.push(setTimeout(() => setPartial(words.slice(0, i + 1).join(" ")), 110 * (i + 1))));
     demoTimers.current.push(setTimeout(() => { addFinal(samples[sample].text, "demo", undefined, sample); setDemoRunning(false); }, 110 * words.length + 400));
   }
-  function clearSession() { stopSpeech(); stopDemo(); stopCapture(false); requestRef.current?.abort(); updateTurns(() => []); setSelected(null); setPartial(""); setElapsed(0); setNotice("Cleared."); }
+  function clearSession() { stopSpeech(); stopDemo(); stopCapture(false); requestRef.current?.abort(); updateTurns(() => []); setSelected(null); setPartial(""); setElapsed(0); speakerSession.current = ""; if (followRef.current !== "all") { followRef.current = "choose"; setFollow("choose"); } setNotice("Cleared."); }
   function submitTyped(e: FormEvent) { e.preventDefault(); if (!input.trim()) return; addFinal(input, "typed"); setInput(""); setTyped(false); }
-  const active = turns.find(t => t.id === selected) || turns.at(-1); const chosenMode = modes.find(m => m.id === mode)!;
+  const active = turns.find(t => t.id === selected && followsSpeaker(t, speakerSession.current, follow)) || turns.filter(t => followsSpeaker(t, speakerSession.current, follow)).at(-1);
+  const detectedSpeakers = [...new Set(turns.filter(t => t.session === speakerSession.current && t.speaker && !t.mixed).map(t => t.speaker!).concat(follow !== "all" && follow !== "choose" ? [follow] : []))]; const chosenMode = modes.find(m => m.id === mode)!;
   const modeSelect = (next: Mode) => { setMode(next); modeRef.current = next; if (active) void analyze(active, next); };
   function exportNotes() {
     const text = turns.map(t => `[${t.time}] ${t.source === "demo" ? "EXAMPLE" : "GERMAN"}: ${t.text}\n${t.answer?.translation ? "ENGLISH: " + t.answer.translation : ""}\n${t.answer?.german ? "SUGGESTED REPLY (" + t.mode + "): " + t.answer.german + "\nMEANING: " + t.answer.english : ""}`).join("\n\n");
@@ -255,6 +289,16 @@ export default function Desk() {
           </div>
         </section>
 
+        <div className="speaker-follow">
+          <label htmlFor="follow-speaker">Follow</label>
+          <select id="follow-speaker" value={follow} disabled={engine !== "meta" || !speakers} onChange={e => changeFollow(e.target.value)}>
+            <option value="all">All speakers</option><option value="choose">Choose a speaker…</option>
+            {detectedSpeakers.map(label => <option key={label} value={label}>Speaker {label}</option>)}
+          </select>
+          <span role="status">{engine !== "meta" ? "Speaker selection requires Meta." : !speakers ? "Enable speaker labels in Settings." : follow === "choose" ? "Listen, then choose her speaker from the captions. Replies wait until you choose." : follow === "all" ? "Replies from everyone." : `Replies from Speaker ${follow}.`}</span>
+          {engine === "meta" && <small>Labels reset each session. This filters captions; the mic still sends all audio to Meta.</small>}
+        </div>
+
         {typed && <form className="type-form paper-panel" onSubmit={submitTyped}>
           <label htmlFor="german-input">What did they say?</label>
           <textarea id="german-input" autoFocus maxLength={2500} value={input} onChange={e => setInput(e.target.value)} placeholder="Paste some German here…" />
@@ -267,10 +311,10 @@ export default function Desk() {
           </button>)}
         </section>
         <div className="reply-preferences">
-          
+
           <label>Length<select aria-label="Reply length" value={responseLength} onChange={e => changeResponseLength(e.target.value)}>{RESPONSE_LENGTHS.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}</select></label>
           {mode === "funny" && <div className="delivery-picker" role="group" aria-label="Humor delivery"><span>Delivery</span><div><button aria-pressed={humorStyle === "dry"} onClick={() => changePreferences({ humorStyle: "dry" })}>dry</button><button aria-pressed={humorStyle === "chaos"} onClick={() => changePreferences({ humorStyle: "chaos" })}>chaos</button></div></div>}
-          
+
         </div>
 
         <div className="desk-grid">
@@ -278,10 +322,13 @@ export default function Desk() {
             <div className="panel-heading"><h1><AudioLines size={16} />transcript</h1><span className="language-tag">DE / EN</span></div>
             <div className="transcript-scroll" ref={scrollRef} role="log" aria-label="Conversation transcript" aria-live="polite">
               {!turns.length && !partial && <div className="empty-conversation"><span className="idle-caption">mic off</span><p>Listen or type a sentence.</p><button className="text-button" onClick={runDemo}>Load an example</button></div>}
-              {turns.map(t => <button key={t.id} className={`transcript-turn ${active?.id === t.id ? "active" : ""}`} onClick={() => { setSelected(t.id); if (t.mode) { setMode(t.mode); modeRef.current = t.mode; } if (!t.answer && !t.busy) void analyze(t); }}>
-                <div className="turn-meta"><span>{t.source === "demo" ? "DEMO" : t.source === "typed" ? "TYPED" : t.speaker ? `SPEAKER ${t.speaker}` : "GERMAN"}</span><time>{t.time}</time>{t.saved && <Bookmark size={12} />}</div>
-                <p lang="de">{t.text}</p><div className="turn-translation">{t.answer?.translation || (t.busy ? "Translating…" : "Click to translate")}</div>
-              </button>)}
+              {turns.map(t => <div key={t.id} className={`speaker-turn ${!followsSpeaker(t, speakerSession.current, follow) ? "not-followed" : ""}`}>
+                <button className={`transcript-turn ${active?.id === t.id ? "active" : ""}`} onClick={() => { setSelected(t.id); if (t.mode) { setMode(t.mode); modeRef.current = t.mode; } if (!t.answer && !t.busy) void analyze(t); }}>
+                  <div className="turn-meta"><span>{t.source === "demo" ? "DEMO" : t.source === "typed" ? "TYPED" : t.mixed ? "MULTIPLE SPEAKERS" : t.speaker ? `SPEAKER ${t.speaker}` : speakers ? "SPEAKER PENDING" : "GERMAN"}</span><time>{t.time}</time>{t.saved && <Bookmark size={12} />}</div>
+                  <p lang="de">{t.text}</p><div className="turn-translation">{t.answer?.translation || (t.busy ? "Translating…" : !followsSpeaker(t, speakerSession.current, follow) ? "Not followed" : "Click to translate")}</div>
+                </button>
+                {t.source === "live" && t.speaker && !t.mixed && t.session === speakerSession.current && <button className="follow-caption" aria-pressed={follow === t.speaker} onClick={() => changeFollow(t.speaker!)}>{follow === t.speaker ? `Following ${t.speaker}` : `Follow Speaker ${t.speaker}`}</button>}
+              </div>)}
               {partial && <div className="transcript-turn partial"><div className="turn-meta">{demoRunning ? "DEMO · SIMULATED AUDIO" : "LISTENING"}</div><p lang="de">{partial}<span className="text-cursor" /></p></div>}
             </div>
             <div className="transcript-bottom"><span>{turns.length} {turns.length === 1 ? "line" : "lines"}</span><button className="text-button" onClick={clearSession} disabled={!turns.length && !partial}><Trash2 size={14} />Clear</button></div>
@@ -294,11 +341,11 @@ export default function Desk() {
               <p className="german-reply" lang="de">{active.answer.german}</p>
               <p className="english-reply">{active.answer.english || "Translating the reply…"}</p>
               {mode === "gibberish" && <span className="nonsense-label">Invented words. No literal translation.</span>}
-            </div> : <div className="reply-empty"><h3>{active?.busy ? "Generating reply…" : "No reply yet."}</h3></div>}
+            </div> : <div className="reply-empty"><h3>{active?.busy ? "Generating reply…" : follow === "choose" && engine === "meta" && speakers ? "Choose a speaker after she talks." : "No reply yet."}</h3></div>}
             <div className="reply-actions">
               <button onClick={copyReply} disabled={!active?.answer?.german}>{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? "Copied" : "Copy"}</button>
               <button onClick={() => speaking ? stopSpeech() : speakReply()} disabled={!active?.answer?.german} aria-label={speaking ? "Stop reply audio" : "Hear the German reply"}>{speaking ? <Square size={16} /> : <Volume2 size={18} />}<span>{speaking ? "Stop" : "Hear it"}</span></button>
-              <button className="regenerate" aria-label="Regenerate reply" disabled={!active || active.busy} onClick={() => active && void analyze(active, modeRef.current, lengthRef.current, true)}><RotateCcw size={17} /><span>Again</span></button>
+              <button className="regenerate" aria-label="Regenerate reply" disabled={!active || active.busy || !followsSpeaker(active, speakerSession.current, follow)} onClick={() => active && void analyze(active, modeRef.current, lengthRef.current, true)}><RotateCcw size={17} /><span>Again</span></button>
             </div>
           </section>
         </div>
@@ -331,9 +378,9 @@ export default function Desk() {
         <div className="settings-field"><label htmlFor="german-level">German complexity</label><select id="german-level" value={learnerLevel} onChange={e => changePreferences({ level: e.target.value as LearnerLevel })}><option value="A1">Simple</option><option value="A2">Everyday</option><option value="B1">More complex</option></select></div>
         <div className="settings-field"><label htmlFor="response-length">Response length</label><select id="response-length" value={responseLength} onChange={e => changeResponseLength(e.target.value)}>{RESPONSE_LENGTHS.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}</select><small>Tryhard stays a little longer than Normal. Applies to new replies and Again.</small></div>
         <div className="connection-card"><strong>{config?.configured ? "Meta connected" : "Meta key needed"}</strong>{!config?.configured && <><p>Add MODEL_API_KEY to the server secrets. Keep the key out of GitHub and browser code.</p><a href="https://dev.meta.ai/" target="_blank" rel="noreferrer">Meta dashboard</a></>}</div>
-        <div className="settings-field"><label htmlFor="speech-engine">Microphone service</label><select id="speech-engine" value={engine} disabled={listening || connecting} onChange={e => setEngine(e.target.value as "meta" | "browser")}><option value="meta">Meta</option><option value="browser">Chrome captions</option></select><small>Chrome captions need browser support. Translation and replies still use Meta.</small></div>
+        <div className="settings-field"><label htmlFor="speech-engine">Microphone service</label><select id="speech-engine" value={engine} disabled={listening || connecting} onChange={e => { setEngine(e.target.value as "meta" | "browser"); changeFollow(e.target.value === "browser" ? "all" : "choose"); }}><option value="meta">Meta</option><option value="browser">Chrome captions</option></select><small>Chrome captions need browser support. Translation and replies still use Meta.</small></div>
         <label className="toggle-row"><div><strong>Reduce background noise</strong><span>Mic processing, not a voice filter.</span></div><input type="checkbox" checked={noise} disabled={listening || testing || connecting} onChange={e => setNoise(e.target.checked)} /></label>
-        <label className="toggle-row"><div><strong>Label different speakers</strong><span>Meta only. Can add delay.</span></div><input type="checkbox" checked={speakers} disabled={listening || connecting || engine !== "meta"} onChange={e => setSpeakers(e.target.checked)} /></label>
+        <label className="toggle-row"><div><strong>Label different speakers</strong><span>Meta only. Enables Follow. Can add delay.</span></div><input type="checkbox" checked={speakers} disabled={listening || connecting || engine !== "meta"} onChange={e => { setSpeakers(e.target.checked); changeFollow(e.target.checked ? "choose" : "all"); }} /></label>
         <label className="toggle-row"><div><strong>Auto-translate and reply</strong><span>Off? Click a caption to process it.</span></div><input type="checkbox" checked={autoReply} onChange={e => setAutoReply(e.target.checked)} /></label>
         <details className="privacy-details"><summary>Where does the audio go?</summary><p>Live audio goes to Meta or Chrome’s speech service. Text goes to Meta. This app saves no recordings or transcript history on its server; provider retention policies still apply. Listening stops after 10 minutes.</p></details>
         <p className="usage-note">Daily limits: 60 replies and 6 listening sessions per person. Each listening session lasts up to 10 minutes. Shared site limits also apply.</p>

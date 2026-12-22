@@ -48,7 +48,7 @@ The compact soundboard puts frau destroyer and Gibberish first, beside the LEUTE
 
 - Meta Muse Voice Transcribe, streaming mono PCM16 over a server-proxied WebSocket.
 - German and English language hints, cumulative live captions, automatic utterance boundaries.
-- Optional session-scoped speaker labels. These do not identify a person or isolate a voice.
+- Session-scoped speaker labels and a Follow control for generating replies from one selected speaker. These do not identify a person or isolate microphone audio.
 - Accurate English translation plus Normal, tryhard, frau destroyer, and Gibberish reply modes.
 - Streaming replies with the German response, English meaning, and copy.
 - German audio playback with stop controls.
@@ -80,6 +80,16 @@ node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1
 ```
 
 Apply each migration only once. Local sign-in uses the starter's loopback-only mock; production identity is supplied by Sites.
+
+### Follow one speaker
+
+Meta listening enables speaker labels by default. **Follow → Choose a speaker…** waits before generating live replies. Start listening, read the labeled captions, then click **Follow Speaker A** (or the matching label) under her caption. You can switch speakers with the dropdown or choose **All speakers** to restore replies from everyone. Typed input and scripted demos remain available while waiting.
+
+The selection is limited to one listening session. Starting again resets a specific selection to **Choose a speaker…**; the All speakers setting can carry forward. Speaker labels are arbitrary session labels, not verified identities. Unknown or mixed-speaker turns stay visible and do not trigger focused replies. Context sent for focused replies also excludes other speakers. Changing the selection cancels an unfinished reply. The browser captions engine has no speaker labels, so it uses All speakers.
+
+Attribution uses Meta's timestamped speaker spans, including late labels and turns that finish after a newer turn starts. A mixed turn is not assigned wholesale to its last speaker. Synthetic stream tests cover these cases; real classroom diarization accuracy has not been measured. Meta can mislabel voices, particularly when people overlap.
+
+This filters which transcripts trigger replies. All microphone audio still goes to Meta for transcription. Uploaded reference samples are not used, stored as voice profiles, or sent to a speaker-matching service. See [Meta's voice event schema](https://dev.meta.ai/docs/api-reference/voice/schemas).
 
 ### Reply modes
 
