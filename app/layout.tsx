@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "fraubot — LEUTE!",
-  description: "Understand German, find a reply, and know it next time. Live translation, classroom humor, and free practice with explanations.",
+  description: "German classroom comebacks, gibberish, live translation, and the LEUTE button.",
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",

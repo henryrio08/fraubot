@@ -36,7 +36,7 @@ test("delivery and learner levels validate, default for older clients, and reach
   assert.match(payload.instructions, /CHAOS DELIVERY/);
   assert.match(payload.instructions, /LEARNER LEVEL: A1/);
   assert.doesNotMatch(payload.instructions, /DRY DELIVERY|include at least one natural, uncensored German swear/);
-  assert.match(payload.instructions, /ONE concrete, reusable language tip/);
+  assert.match(payload.instructions, /Leave note empty/);
   assert.equal(validateInput({ ...input, fresh: "yes" }), null);
   assert.equal(validateInput({ ...input, previousReply: "x".repeat(5001) }), null);
   assert.equal(validateInput({ ...input, previousReply: {} }), null);
