@@ -85,7 +85,7 @@ export default function StudyDesk({ study, updateStudy, storageNotice, initialSe
         </section>
         <aside className="paper-panel rule-shelf"><div className="panel-heading"><h2>THE BITS THAT KEEP COMING UP</h2></div>{(activeTopic ? [activeTopic] : content.topics).map(t => <details key={t.id}><summary>{t.title}<span>+</span></summary><p>{t.rule}</p><p className="rule-example" lang="de">{t.example}</p></details>)}<p className="rule-shelf-note">Try recalling first. Open a rule when you need it.</p></aside>
       </div> : finished ? <section className="paper-panel round-finished">
-        <span className="study-eyebrow">ROUND DONE</span><h2>{correct}<span> / {round.length}</span></h2><p>{correct === round.length ? "okay, you knew things." : "good. now you know what to work on."}</p>
+        <span className="study-eyebrow">ROUND DONE</span><h2 ref={questionRef} tabIndex={-1}>{correct}<span> / {round.length}</span></h2><p>{correct === round.length ? "okay, you knew things." : "good. now you know what to work on."}</p>
         {missed.length > 0 && <div className="missed-list"><h3>Take these with you</h3>{missed.map(q => <div key={q.id}><p lang="de">{q.completed}</p><span>{q.explanation}</span></div>)}</div>}
         <div className="study-finish-actions">{missed.length > 0 && <button className="solid-button" onClick={() => start(missed)}><RotateCcw size={17} />Retry {missed.length} missed</button>}<button className="plain-button" onClick={() => { setRound(null); setPicked(null); }}>Choose another round</button></div>
         <small>Reviews are spaced out as you remember. A missed answer returns sooner.</small>

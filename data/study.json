@@ -552,7 +552,7 @@
       "title": "One word lost me",
       "german": "Was bedeutet dieses Wort?",
       "english": "What does this word mean?",
-      "note": "Replace dieses Wort with the actual word: Was bedeutet eigentlich?"
+      "note": "Replace dieses Wort with the word you want to understand: Was bedeutet „eigentlich“? (What does eigentlich mean?)"
     },
     {
       "id": "example",

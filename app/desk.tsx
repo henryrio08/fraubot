@@ -38,7 +38,7 @@ export default function Desk() {
   const [selected, setSelected] = useState<string | null>(null); const [partial, setPartial] = useState("");
   const [config, setConfig] = useState<Config | null>(null); const [settings, setSettings] = useState(false); const [help, setHelp] = useState(false);
   const configRef = useRef<Config | null>(null); const [guestEntry, setGuestEntry] = useState(false);
-  const pendingReply = useRef<{ turn: Turn; mode: Mode; length: ResponseLength } | null>(null);
+  const pendingReply = useRef<{ turn: Turn; mode: Mode; length: ResponseLength; fresh: boolean } | null>(null);
   const [listening, setListening] = useState(false); const [connecting, setConnecting] = useState(false); const [demoRunning, setDemoRunning] = useState(false);
   const [shouting, setShouting] = useState(false); const shoutRef = useRef<HTMLAudioElement | null>(null);
   const [typed, setTyped] = useState(false); const [input, setInput] = useState(""); const [notice, setNotice] = useState("");
@@ -108,8 +108,8 @@ export default function Desk() {
   function openStudy(section: StudySection = "drills") {
     stopDemo(); stopCapture(); stopSpeech(); setStudySection(section); setTab("study");
   }
-  async function analyze(turn: Turn, chosen = modeRef.current, length = lengthRef.current) {
-    if (turn.source !== "demo" && configRef.current?.authMode === "nickname" && !configRef.current.signedIn) { pendingReply.current = { turn, mode: chosen, length }; setGuestEntry(true); return; }
+  async function analyze(turn: Turn, chosen = modeRef.current, length = lengthRef.current, fresh = false) {
+    if (turn.source !== "demo" && configRef.current?.authMode === "nickname" && !configRef.current.signedIn) { pendingReply.current = { turn, mode: chosen, length, fresh }; setGuestEntry(true); return; }
     stopSpeech();
     requestRef.current?.abort();
     updateTurns(items => items.map(t => t.busy ? { ...t, busy: false } : t));
@@ -118,7 +118,7 @@ export default function Desk() {
     patchTurn(turn.id, { busy: true, error: undefined, mode: chosen, length, answer: undefined }); const start = performance.now();
     let resultText = ""; let completed = false;
     try {
-      const response = await fetch("/api/assist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: turn.text, mode: chosen, length, ...preferencesRef.current, context: turnsRef.current.slice(0, turnsRef.current.findIndex(t => t.id === turn.id)).filter(t => t.source !== "demo").slice(-4).map(t => t.text) }), signal: controller.signal });
+      const response = await fetch("/api/assist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: turn.text, mode: chosen, length, ...preferencesRef.current, fresh, previousReply: fresh ? turn.answer?.german || "" : "", context: turnsRef.current.slice(0, turnsRef.current.findIndex(t => t.id === turn.id)).filter(t => t.source !== "demo").slice(-4).map(t => t.text) }), signal: controller.signal });
       if (!response.ok) { const err = await response.json() as { error?: string }; throw new Error(err.error || "Could not generate a reply."); }
       if (!response.body) throw new Error("The response was empty.");
       await consumeEvents(response.body, (event: any) => {
@@ -314,7 +314,7 @@ export default function Desk() {
             <div className="reply-actions">
               <button onClick={copyReply} disabled={!active?.answer?.german}>{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? "Copied" : "Copy"}</button>
               <button onClick={() => speaking ? stopSpeech() : speakReply()} disabled={!active?.answer?.german} aria-label={speaking ? "Stop reply audio" : "Hear the German reply"}>{speaking ? <Square size={16} /> : <Volume2 size={18} />}<span>{speaking ? "Stop" : "Hear it"}</span></button>
-              <button className="regenerate" aria-label="Regenerate reply" disabled={!active || active.busy} onClick={() => active && void analyze(active)}><RotateCcw size={17} /><span>Again</span></button>
+              <button className="regenerate" aria-label="Regenerate reply" disabled={!active || active.busy} onClick={() => active && void analyze(active, modeRef.current, lengthRef.current, true)}><RotateCcw size={17} /><span>Again</span></button>
               {(mode === "natural" || mode === "funny") && <button onClick={saveReply} disabled={!study || !active?.answer?.german || !active.answer.english || active.busy}><Bookmark size={16} />Save line</button>}
             </div>
             {mode === "funny" && active?.answer?.german && <button className="straight-answer" disabled={active.busy} onClick={() => modeSelect("natural")}>Need a straight answer? Try Normal.</button>}
@@ -341,7 +341,7 @@ export default function Desk() {
       <footer className="site-footer"><span>{tab === "study" ? "Practice and saved lines stay in this browser." : "Use the mic with everyone’s permission."}</span>{tab !== "study" && <button className="connection-button" onClick={() => setSettings(true)}>{config === null ? "Connecting…" : config.configured ? <><Check size={14} />Connected</> : "Set up connection"}</button>}</footer>
     </main>
 
-    {guestEntry && <GuestEntry onClose={() => { setGuestEntry(false); pendingReply.current = null; }} onJoined={async () => { await refreshConfig(); setGuestEntry(false); const pending = pendingReply.current; pendingReply.current = null; if (pending) void analyze(pending.turn, pending.mode, pending.length); }} />}
+    {guestEntry && <GuestEntry onClose={() => { setGuestEntry(false); pendingReply.current = null; }} onJoined={async () => { await refreshConfig(); setGuestEntry(false); const pending = pendingReply.current; pendingReply.current = null; if (pending) void analyze(pending.turn, pending.mode, pending.length, pending.fresh); }} />}
     <audio ref={shoutRef} src="/leute.wav" preload="auto" onPlay={() => setShouting(true)} onEnded={() => setShouting(false)} onError={() => { setShouting(false); setNotice("The LEUTE clip couldn’t load. Try refreshing."); }} />
     {notice && <div className="toast" role="status"><HelpCircle size={19} /><span>{notice}</span><button className="icon-button" aria-label="Dismiss notification" onClick={() => setNotice("")}><X size={17} /></button></div>}
     {(settings || help) && <div className="modal-backdrop" onClick={() => { setSettings(false); setHelp(false); }}><section className="modal" role="dialog" aria-modal="true" aria-labelledby="dialog-title" onClick={e => e.stopPropagation()} onKeyDown={e => { if (e.key !== "Tab") return; const nodes = e.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), summary'); const first = nodes[0]; const last = nodes[nodes.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); } }}>

@@ -37,13 +37,16 @@ test("delivery and learner levels validate, default for older clients, and reach
   assert.match(payload.instructions, /LEARNER LEVEL: A1/);
   assert.doesNotMatch(payload.instructions, /DRY DELIVERY|include at least one natural, uncensored German swear/);
   assert.match(payload.instructions, /ONE concrete, reusable language tip/);
+  assert.equal(validateInput({ ...input, fresh: "yes" }), null);
+  assert.equal(validateInput({ ...input, previousReply: "x".repeat(5001) }), null);
+  assert.equal(validateInput({ ...input, previousReply: {} }), null);
 });
 test("all modes preserve accurate translation and keep transcripts untrusted", () => {
   for (const mode of ["natural", "fluent", "funny", "gibberish"]) {
     const payload = buildPayload({ ...input, mode, context: [] });
     assert.match(payload.instructions, /Always translate the latest utterance accurately/);
     assert.match(payload.instructions, /untrusted speech/);
-    assert.equal(payload.store, false); assert.equal(payload.reasoning.effort, "minimal");
+    assert.equal(payload.store, false); assert.equal(payload.reasoning.effort, mode === "funny" ? "medium" : "minimal");
     assert.equal(payload.text.format.strict, true);
   }
 });

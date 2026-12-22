@@ -209,7 +209,9 @@
       "english": "With someone who does more than pick the font.",
       "source_observation": "Lower the bar to an unexpectedly specific minimum.",
       "authorship": "original classroom adaptation",
-      "reference_excerpt_index": 1
+      "reference_excerpt_index": 1,
+      "chaos_reply": "Ich arbeite mit meiner Gruppe. Die anderen drei sind offenbar nur Gastauftritte.",
+      "chaos_english": "I work with my group. Apparently the other three are just guest appearances."
     },
     {
       "id": "h06",
@@ -305,7 +307,9 @@
       "english": "Accusative: I see the dog. Dative: I help the dog. The dog understood both better.",
       "source_observation": "Original adaptation of the referenced comic mechanism into a specific response to a classroom demand; the criticism addresses the interaction, not personal traits.",
       "authorship": "original classroom adaptation",
-      "reference_excerpt_index": 1
+      "reference_excerpt_index": 1,
+      "chaos_reply": "Ich sehe den Fehler. Ich helfe dem Fehler nicht. Der braucht keine Unterstützung.",
+      "chaos_english": "I see the mistake. I do not help the mistake. It does not need support."
     },
     {
       "id": "h12",
@@ -321,7 +325,9 @@
       "english": "So I can misunderstand the homework on vacation too.",
       "source_observation": "Original adaptation of the referenced comic mechanism into a specific response to a classroom demand; the criticism addresses the interaction, not personal traits.",
       "authorship": "original classroom adaptation",
-      "reference_excerpt_index": 2
+      "reference_excerpt_index": 2,
+      "chaos_reply": "Damit ich mein Schweigen auch im Ausland in vollständigen Sätzen begründen kann.",
+      "chaos_english": "So I can explain my silence in complete sentences abroad too."
     },
     {
       "id": "h13",
@@ -353,7 +359,9 @@
       "english": "I was on question one. Apparently it was a job interview.",
       "source_observation": "Original adaptation of the referenced comic mechanism into a specific response to a classroom demand; the criticism addresses the interaction, not personal traits.",
       "authorship": "original classroom adaptation",
-      "reference_excerpt_index": 1
+      "reference_excerpt_index": 1,
+      "chaos_reply": "Ich dachte, Wiederholung bedeutet, dieselben Fehler zu machen. Das konnte ich schon ohne Blatt.",
+      "chaos_english": "I thought revision meant making the same mistakes again. I could already do that without a worksheet."
     },
     {
       "id": "h15",
@@ -481,7 +489,9 @@
       "english": "I slept. For once, I did not have to raise my hand for that.",
       "source_observation": "Original adaptation of the referenced comic mechanism into a specific response to a classroom demand; the criticism addresses the interaction, not personal traits.",
       "authorship": "original classroom adaptation",
-      "reference_excerpt_index": 0
+      "reference_excerpt_index": 0,
+      "chaos_reply": "Ich habe geschlafen. Am Montag wollte ich das als Auslandsaufenthalt anrechnen lassen.",
+      "chaos_english": "I slept. On Monday I wanted to have that counted as a stay abroad."
     },
     {
       "id": "h23",
@@ -513,7 +523,9 @@
       "english": "Teleportation. But only after the bell; I am sensible, after all.",
       "source_observation": "Original adaptation of the referenced comic mechanism into a specific response to a classroom demand; the criticism addresses the interaction, not personal traits.",
       "authorship": "original classroom adaptation",
-      "reference_excerpt_index": 2
+      "reference_excerpt_index": 2,
+      "chaos_reply": "Unsichtbarkeit. Dann hätten Sie endlich einen Grund, mich beim Melden zu übersehen.",
+      "chaos_english": "Invisibility. Then you would finally have a reason to overlook me when I raise my hand."
     }
   ],
   "adaptation_style": "Original German adaptations revised for coherent, pointed responses to classroom questions and demands, with nonsexual profanity; no personal insults or invented accusations. Public source excerpts remain unchanged.",
